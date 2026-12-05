@@ -1,88 +1,276 @@
 ---
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
----
-<section class="hero">
-  <div class="container">
-    {profile.openToWork && (
-      <p class="status"><span class="dot" aria-hidden="true"></span>Available for new opportunities</p>
-    )}
-    <h1>
-      <span class="name">{profile.name}</span>
-      <span class="headline">{profile.headline}</span>
-    </h1>
-    <p class="intro">{profile.intro}</p>
-    <p class="meta mono">
-      <span>{profile.currentTitle} @ {profile.currentCompany}</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span><Icon name="pin" /> {profile.location}</span>
-    </p>
 
-    <div class="ctas">
-      <a class="btn btn-primary" href="#projects">View case studies <Icon name="arrow-right" /></a>
-      <a class="btn btn-secondary" href={profile.resume} download><Icon name="download" /> Download résumé</a>
-      <div class="social">
-        {profile.links.github && <a class="icon-btn" href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub profile"><Icon name="github" /></a>}
-        {profile.links.linkedin && <a class="icon-btn" href={profile.links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn profile"><Icon name="linkedin" /></a>}
-        <a class="icon-btn" href={`mailto:${profile.email}`} aria-label="Send an email"><Icon name="mail" /></a>
-      </div>
+const roles = [
+  { label: 'Software Engineer', color: 'var(--eng)' },
+  { label: 'AI Engineer', color: 'var(--ai)' },
+  { label: 'Blockchain Engineer', color: 'var(--chain)' },
+  { label: 'Technical Architect', color: 'var(--arch)' },
+  { label: 'Forward Deployed Engineer', color: 'var(--fde)' },
+];
+
+const stats = [
+  { to: profile.yearsOfExperience, suffix: '+', label: 'years shipping production software' },
+  { to: 1, suffix: 'M+', label: 'blockchain credentials issued' },
+  { to: 70, suffix: '%', label: 'less manual work with LLM agents' },
+  { to: 100, suffix: 'K+', label: 'records processed every day' },
+];
+---
+<section class="hero" aria-labelledby="hero-title">
+  <canvas class="net" id="hero-net" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="container inner">
+    <div class="top" data-reveal>
+      <span class="mono who">{profile.name} · {profile.location}</span>
+      {profile.openToWork && <span class="status"><span class="dot" aria-hidden="true"></span>Open to new opportunities</span>}
     </div>
 
-    <dl class="metrics">
-      {profile.metrics.map((m) => (
-        <div class="metric">
-          <dt>{m.label}</dt>
-          <dd>{m.value}</dd>
+    <h1 id="hero-title" data-reveal style="--d:1">
+      I architect systems that <span class="w ai">think</span>, <span class="w chain">prove</span>, and <span class="w eng">ship</span>.
+    </h1>
+
+    <div class="rotator" data-reveal style="--d:2">
+      <span class="mono">Engineer as</span>
+      <span class="roles" aria-live="off">
+        {roles.map((r, i) => (
+          <span class="role" style={`--c:${r.color}`} data-active={i === 0 ? '' : undefined}>{r.label}</span>
+        ))}
+      </span>
+      <span class="sr-only">{roles.map((r) => r.label).join(', ')}</span>
+    </div>
+
+    <p class="intro" data-reveal style="--d:3">
+      For {profile.yearsOfExperience}+ years I've taken ideas from whiteboard to production: LLM agents that do real
+      work, blockchain infrastructure behind a million verifiable credentials, and identity for the
+      AI agents that come next.
+    </p>
+
+    <div class="ctas" data-reveal style="--d:4">
+      <a class="btn btn-primary" href="#arc">Start the journey <Icon name="arrow-right" /></a>
+      <a class="btn btn-secondary" href="#demos">Try the live demos</a>
+      <a class="btn btn-secondary" href={profile.resume} download><Icon name="download" /> Résumé</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <dl class="stats" data-reveal style="--d:5">
+      {stats.map((s) => (
+        <div class="stat">
+          <dt>{s.label}</dt>
+          <dd><span data-count={s.to}>{s.to}</span>{s.suffix}</dd>
         </div>
       ))}
     </dl>
   </div>
+
 </section>
 
 <style>
-  .hero { padding-block: 96px 88px; }
+  .hero {
+    position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+    padding-top: calc(var(--header-h) + 48px); padding-bottom: 56px; overflow: hidden; isolation: isolate;
+  }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .glow {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60% 50% at 20% 40%, rgb(6 7 10 / 0.92), transparent 70%),
+      radial-gradient(40% 40% at 85% 15%, rgb(167 139 250 / 0.10), transparent 70%),
+      radial-gradient(45% 45% at 75% 85%, rgb(45 212 191 / 0.08), transparent 70%),
+      linear-gradient(180deg, transparent 70%, var(--bg));
+  }
+  .inner { position: relative; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 28px; }
+  .who { letter-spacing: 0.04em; }
   .status {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.8125rem; font-weight: 500; color: var(--text-2);
-    padding: 5px 12px 5px 10px; border: 1px solid var(--border); border-radius: 999px;
-    background: var(--surface); margin-bottom: 28px;
+    display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-2);
+    padding: 4px 12px 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: rgb(255 255 255 / 0.03);
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgb(22 163 74 / 0.18); }
-  h1 { display: flex; flex-direction: column; gap: 14px; max-width: 880px; }
-  .name {
-    font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500;
-    letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
-  }
-  .headline { font-size: clamp(2.25rem, 5.6vw, 3.75rem); font-weight: 680; letter-spacing: -0.035em; line-height: 1.06; }
-  .intro { margin-top: 24px; max-width: 640px; font-size: 1.125rem; color: var(--text-2); }
-  .meta { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .meta :global(svg) { display: inline; width: 13px; height: 13px; vertical-align: -2px; }
-  .ctas { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-  .social { display: flex; gap: 2px; margin-left: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 12px var(--ok); }
 
-  .metrics {
-    margin-top: 72px;
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface); overflow: hidden;
+  h1 {
+    font-size: clamp(2.6rem, 7.4vw, 6.25rem); font-weight: 700; letter-spacing: -0.055em; line-height: 0.98;
+    max-width: 1050px;
   }
-  .metric { padding: 22px 24px; display: flex; flex-direction: column-reverse; gap: 4px; }
-  .metric + .metric { border-left: 1px solid var(--border); }
-  dd { font-size: 1.875rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
-  dt { font-size: 0.875rem; color: var(--text-3); line-height: 1.4; }
+  .w { background-clip: text; -webkit-background-clip: text; color: transparent; }
+  .w.ai { background-image: linear-gradient(100deg, #5eead4, var(--ai)); }
+  .w.chain { background-image: linear-gradient(100deg, #c4b5fd, var(--chain)); }
+  .w.eng { background-image: linear-gradient(100deg, #fde68a, var(--eng)); }
+
+  .rotator { margin-top: 28px; display: flex; align-items: baseline; gap: 14px; font-size: clamp(1.15rem, 2.2vw, 1.6rem); }
+  .rotator .mono { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.12em; }
+  .roles { position: relative; display: inline-grid; }
+  .role {
+    grid-area: 1 / 1; font-weight: 600; letter-spacing: -0.02em; color: var(--c);
+    opacity: 0; transform: translateY(60%); filter: blur(4px);
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), filter 0.6s var(--ease);
+  }
+  .role[data-active] { opacity: 1; transform: none; filter: none; }
+  .role[data-leaving] { opacity: 0; transform: translateY(-60%); filter: blur(6px); }
+
+  .intro { margin-top: 26px; max-width: 640px; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--text-2); }
+  .ctas { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .stats {
+    margin-top: 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border-top: 1px solid var(--border);
+  }
+  .stat { padding: 22px 24px 0 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+  .stat + .stat { padding-left: 24px; border-left: 1px solid var(--border); }
+  dd { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 680; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+  dt { font-size: 0.875rem; color: var(--text-3); line-height: 1.4; max-width: 200px; }
+
 
   @media (max-width: 820px) {
-    .hero { padding-block: 64px 64px; }
-    .metrics { grid-template-columns: repeat(2, 1fr); margin-top: 56px; }
-    .metric:nth-child(3) { border-left: 0; }
-    .metric:nth-child(n + 3) { border-top: 1px solid var(--border); }
+    .stats { grid-template-columns: repeat(2, 1fr); margin-top: 56px; }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .stat:nth-child(n + 3) { margin-top: 20px; }
+    .rotator { flex-direction: column; gap: 4px; }
   }
-  @media (max-width: 480px) {
-    .ctas .btn { flex: 1 1 100%; justify-content: center; }
-    .social { margin-left: 0; }
-    .sep { display: none; }
-    .meta { flex-direction: column; align-items: flex-start; gap: 2px; }
-    .metric { padding: 18px; }
-    dd { font-size: 1.5rem; }
-  }
+  @media (max-width: 480px) { .ctas .btn { flex: 1 1 100%; } }
 </style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Rotating roles ---------- */
+  const roles = [...document.querySelectorAll<HTMLElement>('.hero .role')];
+  let ri = 0;
+  if (!reduce && roles.length) {
+    setInterval(() => {
+      const cur = roles[ri];
+      cur.removeAttribute('data-active');
+      cur.setAttribute('data-leaving', '');
+      setTimeout(() => cur.removeAttribute('data-leaving'), 650);
+      ri = (ri + 1) % roles.length;
+      roles[ri].setAttribute('data-active', '');
+    }, 2400);
+  }
+
+  /* ---------- Count-up numbers ---------- */
+  const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      countIO.unobserve(el);
+      const to = Number(el.dataset.count);
+      if (reduce) { el.textContent = String(to); return; }
+      const t0 = performance.now();
+      const dur = 1600;
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.6 });
+  counters.forEach((c) => { c.textContent = '0'; countIO.observe(c); });
+
+  /* ---------- Living system network ---------- */
+  const canvas = document.getElementById('hero-net') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const COLORS = ['45,212,191', '167,139,250', '96,165,250', '251,191,36', '251,113,133'];
+  type Node = { ax: number; ay: number; x: number; y: number; r: number; c: string; ph: number; sp: number };
+  type Packet = { a: number; b: number; t: number; v: number };
+  let W = 0, H = 0, dpr = 1;
+  let nodes: Node[] = [];
+  let edges: [number, number][] = [];
+  let packets: Packet[] = [];
+  let mx = -9999, my = -9999;
+  let running = false;
+
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = Math.round(Math.min(110, Math.max(40, (W * H) / 14000)));
+    // Five loose clusters, one per discipline, biased to the right side of the hero.
+    const centers = COLORS.map((_, i) => ({
+      x: W * (0.48 + 0.48 * ((i * 0.37 + 0.15) % 1)),
+      y: H * (0.12 + 0.76 * ((i * 0.61 + 0.2) % 1)),
+    }));
+    nodes = Array.from({ length: count }, (_, i) => {
+      const k = i % COLORS.length;
+      const c = centers[k];
+      const spread = Math.min(W, H) * 0.32;
+      const ax = Math.random() < 0.18 ? Math.random() * W : c.x + (Math.random() - 0.5) * spread * 2;
+      const ay = Math.random() < 0.18 ? Math.random() * H : c.y + (Math.random() - 0.5) * spread * 1.6;
+      return { ax, ay, x: ax, y: ay, r: Math.random() * 1.6 + 0.8, c: COLORS[k], ph: Math.random() * 6.28, sp: 0.2 + Math.random() * 0.5 };
+    });
+    // Connect each node to its 3 nearest neighbours (static topology = calm motion).
+    const set = new Set<string>();
+    edges = [];
+    nodes.forEach((n, i) => {
+      const near = nodes
+        .map((m, j) => ({ j, d: (m.ax - n.ax) ** 2 + (m.ay - n.ay) ** 2 }))
+        .filter((o) => o.j !== i)
+        .sort((p, q) => p.d - q.d)
+        .slice(0, 3);
+      near.forEach(({ j, d }) => {
+        if (d > (Math.min(W, H) * 0.22) ** 2) return;
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (!set.has(key)) { set.add(key); edges.push([i, j]); }
+      });
+    });
+    packets = [];
+  }
+
+  function frame(t: number) {
+    ctx.clearRect(0, 0, W, H);
+    const time = t / 1000;
+    for (const n of nodes) {
+      n.x = n.ax + Math.sin(time * n.sp + n.ph) * 6;
+      n.y = n.ay + Math.cos(time * n.sp * 0.8 + n.ph) * 6;
+    }
+    // edges
+    ctx.lineWidth = 0.6;
+    for (const [a, b] of edges) {
+      const A = nodes[a], B = nodes[b];
+      const near = Math.hypot((A.x + B.x) / 2 - mx, (A.y + B.y) / 2 - my) < 160;
+      ctx.strokeStyle = `rgba(${A.c},${near ? 0.4 : 0.11})`;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    // packets = data moving through the system
+    if (edges.length && packets.length < 18 && Math.random() < 0.08) {
+      const [a, b] = edges[(Math.random() * edges.length) | 0];
+      packets.push(Math.random() < 0.5 ? { a, b, t: 0, v: 0.006 + Math.random() * 0.01 } : { a: b, b: a, t: 0, v: 0.006 + Math.random() * 0.01 });
+    }
+    packets = packets.filter((p) => (p.t += p.v) < 1);
+    for (const p of packets) {
+      const A = nodes[p.a], B = nodes[p.b];
+      const x = A.x + (B.x - A.x) * p.t, y = A.y + (B.y - A.y) * p.t;
+      ctx.fillStyle = `rgba(${A.c},0.95)`;
+      ctx.shadowColor = `rgba(${A.c},1)`; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    // nodes
+    for (const n of nodes) {
+      const near = Math.hypot(n.x - mx, n.y - my) < 140;
+      ctx.fillStyle = `rgba(${n.c},${near ? 1 : 0.55})`;
+      ctx.beginPath(); ctx.arc(n.x, n.y, near ? n.r * 1.8 : n.r, 0, Math.PI * 2); ctx.fill();
+    }
+    if (running) requestAnimationFrame(frame);
+  }
+
+  function start() { if (!running && !reduce) { running = true; requestAnimationFrame(frame); } }
+  function stop() { running = false; }
+
+  build();
+  if (reduce) frame(0); else start();
+
+  let rT: number | undefined;
+  window.addEventListener('resize', () => { clearTimeout(rT); rT = window.setTimeout(() => { build(); if (reduce) frame(0); }, 150); });
+  canvas.parentElement!.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+  });
+  canvas.parentElement!.addEventListener('pointerleave', () => { mx = my = -9999; });
+  new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(canvas);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+</script>

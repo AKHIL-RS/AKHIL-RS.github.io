@@ -1,0 +1,198 @@
+---
+import { profile } from '../data/profile';
+const chapters = [
+  {
+    year: '2017',
+    role: 'Data Analyst',
+    title: 'It started with data.',
+    text: 'Standardising real-estate assessment data for Zillow taught me the first rule of every system: garbage in, garbage out.',
+    metric: '50K+',
+    metricLabel: 'property records analysed a month',
+    color: 'var(--eng)',
+  },
+  {
+    year: '2018',
+    role: 'Software Engineer',
+    title: 'Then I built the tools.',
+    text: 'Instead of cleaning data by hand, I built the platform that did it: a role-based data portal and the ETL behind it.',
+    metric: '100K+',
+    metricLabel: 'records a day through my Flask ETL',
+    color: 'var(--eng)',
+  },
+  {
+    year: '2021',
+    role: 'Technical Project Lead',
+    title: 'Then I led the team.',
+    text: 'Eight engineers, several products, one standard: ship on time. Agile, code review and CI/CD made it repeatable.',
+    metric: '100%',
+    metricLabel: 'on-time delivery · deploys from hours to minutes',
+    color: 'var(--fde)',
+  },
+  {
+    year: 'Web3',
+    role: 'Senior Blockchain Developer · DgVerse',
+    title: 'Then I made trust programmable.',
+    text: 'Certificates anyone can verify instantly and no one can forge: W3C Verifiable Credentials and DIDs, anchored on Hedera.',
+    metric: '1M+',
+    metricLabel: 'credentials issued · 60% lower transaction cost',
+    color: 'var(--chain)',
+  },
+  {
+    year: '2025',
+    role: 'Technical Project Manager',
+    title: 'Then AI changed the work.',
+    text: 'I led the company-wide shift to LLM agents: fine-tuned models, RAG pipelines and browser agents that do real work.',
+    metric: '70%',
+    metricLabel: 'less manual processing across projects',
+    color: 'var(--ai)',
+  },
+  {
+    year: '2026',
+    role: 'Architect & Technical Lead',
+    title: 'Now: AI that acts, safely.',
+    text: 'Self-healing agents that run at scale without an LLM in the loop, and HelixID, which gives every AI agent a verifiable identity.',
+    metric: '0',
+    metricLabel: 'LLM calls in a production scraping run',
+    color: 'var(--arch)',
+  },
+];
+---
+<section class="chapter arc" id="arc" aria-labelledby="arc-title">
+  <div class="container">
+    <header class="chapter-head" data-reveal>
+      <p class="chapter-num">Chapter 01 · The arc</p>
+      <h2 class="chapter-title" id="arc-title">{profile.yearsOfExperience} years. <span class="dim">One direction: closer to the hard problems.</span></h2>
+    </header>
+  </div>
+
+  <div class="rail" id="arc-rail">
+    <div class="stage">
+      <div class="progress" aria-hidden="true"><span id="arc-bar"></span></div>
+      <ol class="track" id="arc-track">
+        {chapters.map((c, i) => (
+          <li class="stop" style={`--c:${c.color}`} data-reveal>
+            <div class="stop-head">
+              <span class="year">{c.year}</span>
+              <span class="node" aria-hidden="true"></span>
+            </div>
+            <article class="card panel">
+              <p class="mono role">{String(i + 1).padStart(2, '0')} — {c.role}</p>
+              <h3>{c.title}</h3>
+              <p class="text">{c.text}</p>
+              <p class="metric"><strong>{c.metric}</strong><span>{c.metricLabel}</span></p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .arc { padding-bottom: 60px; }
+  .rail { position: relative; }
+  .stage { position: relative; }
+  .track { list-style: none; padding: 0 28px; display: grid; gap: 28px; max-width: var(--container); margin: 0 auto; }
+  .progress { display: none; }
+
+  .stop { position: relative; display: grid; grid-template-columns: 90px 1fr; gap: 20px; }
+  .stop-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 26px; }
+  .year { font-family: var(--font-mono); font-size: 0.875rem; color: var(--c); letter-spacing: 0.04em; }
+  .node { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent), 0 0 24px var(--c); }
+
+  .card { padding: 28px; position: relative; overflow: hidden; }
+  .card::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: 0.6;
+  }
+  .role { font-size: 0.75rem; letter-spacing: 0.04em; }
+  h3 { margin-top: 14px; font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .text { margin-top: 10px; color: var(--text-2); }
+  .metric { margin-top: 24px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--border); }
+  .metric strong { font-size: 2.25rem; letter-spacing: -0.04em; font-weight: 700; color: var(--c); line-height: 1; }
+  .metric span { font-size: 0.875rem; color: var(--text-3); }
+
+  /* ---------- Desktop: pinned horizontal journey ---------- */
+  .rail.horizontal .stage {
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .rail.horizontal .track {
+    display: flex; gap: 32px; max-width: none; margin: 0;
+    padding: 0 max(28px, calc((100vw - var(--container)) / 2 + 28px));
+    will-change: transform;
+  }
+  .rail.horizontal .stop { flex: 0 0 min(440px, 38vw); grid-template-columns: 1fr; gap: 18px; }
+  .rail.horizontal .stop-head { flex-direction: row; align-items: center; padding-top: 0; }
+  .rail.horizontal .stop-head .node { order: -1; }
+  .rail.horizontal .card { min-height: 360px; display: flex; flex-direction: column; }
+  .rail.horizontal .metric { margin-top: auto; }
+  .rail.horizontal .stop { opacity: 0.35; transition: opacity 0.5s var(--ease); }
+  .rail.horizontal .stop.active { opacity: 1; }
+  .rail.horizontal [data-reveal] { opacity: inherit; transform: none; }
+  .rail.horizontal .progress {
+    display: block; position: absolute; left: max(28px, calc((100vw - var(--container)) / 2 + 28px)); right: max(28px, calc((100vw - var(--container)) / 2 + 28px));
+    bottom: 12vh; height: 2px; background: var(--border);
+  }
+  .rail.horizontal .progress span {
+    display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--eng), var(--fde), var(--chain), var(--ai), var(--arch));
+  }
+
+  /* ---------- Mobile: vertical line ---------- */
+  .rail:not(.horizontal) .track::before {
+    content: ''; position: absolute; left: calc(28px + 5px); top: 30px; bottom: 30px; width: 2px;
+    background: linear-gradient(180deg, var(--eng), var(--fde), var(--chain), var(--ai), var(--arch)); opacity: 0.4;
+  }
+  .rail:not(.horizontal) .track { position: relative; }
+  @media (max-width: 640px) {
+    .stop { grid-template-columns: 1fr; gap: 10px; padding-left: 30px; }
+    .stop-head { flex-direction: row; align-items: center; padding-top: 0; }
+    .stop-head .node { position: absolute; left: 0; }
+    .rail:not(.horizontal) .track::before { left: calc(20px + 5px); }
+    .track { padding: 0 20px; }
+    .card { padding: 22px; }
+  }
+</style>
+
+<script>
+  const rail = document.getElementById('arc-rail')!;
+  const track = document.getElementById('arc-track')!;
+  const bar = document.getElementById('arc-bar')!;
+  const stops = [...track.children] as HTMLElement[];
+  const mq = matchMedia('(min-width: 1000px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
+  let distance = 0;
+  let ticking = false;
+
+  function layout() {
+    if (mq.matches) {
+      rail.classList.add('horizontal');
+      distance = Math.max(0, track.scrollWidth - window.innerWidth);
+      rail.style.height = `${window.innerHeight + distance}px`;
+    } else {
+      rail.classList.remove('horizontal');
+      rail.style.height = '';
+      track.style.transform = '';
+    }
+    update();
+  }
+
+  function update() {
+    ticking = false;
+    if (!rail.classList.contains('horizontal')) return;
+    const r = rail.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, distance)));
+    track.style.transform = `translate3d(${-p * distance}px,0,0)`;
+    bar.style.transform = `scaleX(${p})`;
+    const centre = window.innerWidth * 0.55;
+    stops.forEach((s) => {
+      const b = s.getBoundingClientRect();
+      s.classList.toggle('active', b.left < centre);
+    });
+  }
+
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', layout);
+  mq.addEventListener('change', layout);
+  layout();
+</script>

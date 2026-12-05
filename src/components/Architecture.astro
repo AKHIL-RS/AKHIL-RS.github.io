@@ -1,0 +1,209 @@
+---
+type N = { id: string; x: number; y: number; title: string; sub: string; kind: 'ui' | 'core' | 'agent' | 'ai' | 'data' | 'ext'; desc: string };
+const W = 200, H = 64;
+const nodes: N[] = [
+  { id: 'ui', x: 20, y: 170, title: 'Control room', sub: 'React 19 · RBAC', kind: 'ui', desc: 'Operators run, schedule, review and edit templates, with a screenshot of every sandbox step, live logs and a full audit trail. Rights are checked per route, per task and per template.' },
+  { id: 'ext', x: 20, y: 390, title: 'Browser extension', sub: 'MV3 · recorder', kind: 'ui', desc: 'Record a template by clicking through a site yourself. It complements AI recording for sites where a human is faster.' },
+  { id: 'gw', x: 250, y: 280, title: 'UI gateway', sub: 'Node · no framework', kind: 'core', desc: 'A thin gateway that talks to the agents only through Redis. It never touches the database, so the UI cannot bypass the agents\' rules.' },
+  { id: 'redis', x: 490, y: 280, title: 'Redis Streams', sub: 'tasks · events', kind: 'core', desc: 'Consumer groups route each task kind to whichever agent is free. Agents scale horizontally, and a crashed agent\'s work is reclaimed.' },
+  { id: 'worker', x: 730, y: 90, title: 'Run worker', sub: 'deterministic replay', kind: 'agent', desc: 'Replays verified templates with Playwright only, with no LLM on the hot path. Two-phase discover/extract runs, loop checkpoints and resume, and hash-based duplicate checks.' },
+  { id: 'heal', x: 730, y: 280, title: 'Heal agent', sub: 'sandbox repair', kind: 'agent', desc: 'When a step breaks, the live page goes to the LLM chain. The repaired template is replayed in a sandbox, and saved only if every check passes.' },
+  { id: 'tpl', x: 730, y: 470, title: 'Template agent', sub: 'versions · proxies', kind: 'agent', desc: 'Owns the template life cycle (created → tested → verified or human review), plus the proxy pool and site credentials. Passwords are never printed.' },
+  { id: 'llm', x: 980, y: 375, title: 'LLM provider chain', sub: 'local + cloud models', kind: 'ai', desc: 'The first provider that works answers, with local models first. The AI never writes selectors: it picks a numbered element, so its output is easy to check.' },
+  { id: 'browser', x: 980, y: 40, title: 'Playwright browsers', sub: 'proxies · CAPTCHAs', kind: 'ext', desc: 'Randomised fingerprints, health-checked proxies with mid-run failover, CAPTCHA solving and Cloudflare-aware restarts. None of this leaks into templates.' },
+  { id: 'web', x: 980, y: 170, title: 'Public-record sites', sub: 'the messy real world', kind: 'ext', desc: 'Many sites that all work differently and change without notice. Designing for this mess is the reason for the record/replay/heal split.' },
+  { id: 'pg', x: 490, y: 520, title: 'PostgreSQL', sub: 'templates · jobs', kind: 'data', desc: 'Versioned templates with a status workflow, job state with heartbeats, duplicate-check hashes, proxies, credentials and the error log.' },
+  { id: 'minio', x: 250, y: 520, title: 'MinIO', sub: 'documents · output', kind: 'data', desc: 'Run output streams live to object storage. Sandbox and review data are kept in a separate bucket.' },
+];
+const edges: [string, string][] = [
+  ['ui', 'gw'], ['ext', 'gw'], ['gw', 'redis'], ['redis', 'worker'], ['redis', 'heal'], ['redis', 'tpl'],
+  ['worker', 'browser'], ['heal', 'browser'], ['browser', 'web'], ['heal', 'llm'], ['tpl', 'llm'],
+  ['worker', 'pg'], ['heal', 'pg'], ['tpl', 'pg'], ['worker', 'minio'],
+];
+const c = (id: string) => { const n = nodes.find((n) => n.id === id)!; return { x: n.x + W / 2, y: n.y + H / 2 }; };
+---
+<section class="chapter archi" id="architecture" aria-labelledby="archi-title">
+  <div class="container">
+    <header class="chapter-head" data-reveal>
+      <p class="chapter-num">Chapter 04 · Architecture</p>
+      <h2 class="chapter-title" id="archi-title">Good architecture is a set of decisions. <span class="dim">Here are mine.</span></h2>
+      <p class="chapter-lead">The self-healing scraping platform, as I designed it. Click any component to see why it exists, or replay the path of a job and of a repair.</p>
+    </header>
+
+    <div class="explorer" data-reveal>
+      <div class="canvas panel">
+        <p class="mono swipe" aria-hidden="true">Swipe to explore →</p>
+        <svg viewBox="0 0 1200 620" role="group" aria-label="Architecture diagram of the scraping platform" id="arch-svg">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          </defs>
+          <g class="edges">
+            {edges.map(([a, b]) => {
+              const p = c(a), q = c(b);
+              return <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} data-a={a} data-b={b} />;
+            })}
+          </g>
+          <text x="738" y="76" class="note">no AI on the hot path ↓</text>
+          <g class="nodes">
+            {nodes.map((n) => (
+              <g class={`node k-${n.kind}`} data-id={n.id} tabindex="0" role="button" aria-label={`${n.title}: ${n.sub}`} transform={`translate(${n.x} ${n.y})`}>
+                <rect width={W} height={H} rx="12" />
+                <text x="16" y="28" class="t">{n.title}</text>
+                <text x="16" y="47" class="s">{n.sub}</text>
+              </g>
+            ))}
+          </g>
+          <circle r="6" class="packet" id="arch-packet" cx="-20" cy="-20" filter="url(#glow)" />
+        </svg>
+      </div>
+
+      <aside class="info panel" aria-live="polite">
+        <p class="mono" id="arch-kind">Select a component</p>
+        <h3 id="arch-title">How the pieces fit</h3>
+        <p id="arch-desc">Twelve components, one principle: AI where judgement is needed, deterministic code everywhere else. Each component can scale, fail and recover on its own.</p>
+        <div class="traces">
+          <button class="btn btn-secondary btn-sm" id="trace-run">▶ Trace a production run</button>
+          <button class="btn btn-secondary btn-sm" id="trace-heal">▶ Trace a self-heal</button>
+        </div>
+        <p class="mono caption" id="arch-caption"></p>
+        <script type="application/json" id="arch-data" set:html={JSON.stringify({ nodes, edges, W, H })} />
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .explorer { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .canvas { padding: 20px 12px; overflow-x: auto; }
+  svg { width: 100%; min-width: 720px; height: auto; }
+  .swipe { display: none; font-size: 0.72rem; margin: 0 8px 8px; }
+  @media (max-width: 760px) { .swipe { display: block; } }
+  .edges line { stroke: rgb(255 255 255 / 0.12); stroke-width: 1.5; stroke-dasharray: 4 6; transition: stroke 0.3s, opacity 0.3s; }
+  @media (prefers-reduced-motion: no-preference) { .edges line { animation: flow 1.2s linear infinite; } }
+  @keyframes flow { to { stroke-dashoffset: -20; } }
+  .edges line.hot { stroke: var(--arch); stroke-width: 2; opacity: 1; }
+  svg.focus .edges line:not(.hot) { opacity: 0.25; }
+  .note { fill: var(--ai); font: 500 13px var(--font-mono); opacity: 0.85; }
+
+  .node { cursor: pointer; outline: none; }
+  .node rect { fill: #0e1218; stroke: rgb(255 255 255 / 0.12); stroke-width: 1; transition: stroke 0.25s, fill 0.25s; }
+  .node .t { fill: var(--text); font: 600 16px var(--font-sans); letter-spacing: -0.01em; }
+  .node .s { fill: var(--text-3); font: 400 12px var(--font-mono); }
+  .node:hover rect, .node:focus-visible rect { stroke: rgb(255 255 255 / 0.4); }
+  .node.k-ai rect { stroke: rgb(45 212 191 / 0.45); }
+  .node.k-agent rect { stroke: rgb(96 165 250 / 0.35); }
+  .node.k-data rect { stroke: rgb(251 191 36 / 0.3); }
+  .node.k-ui rect { stroke: rgb(251 113 133 / 0.3); }
+  .node.k-core rect { stroke: rgb(167 139 250 / 0.4); }
+  .node.sel rect { fill: #141b26; stroke: var(--arch); stroke-width: 2; }
+  .node.lit rect { fill: #10202a; stroke: var(--ai); stroke-width: 2; }
+  svg.focus .node:not(.sel):not(.near) { opacity: 0.4; }
+  .packet { fill: var(--ai); opacity: 0; }
+
+  .info { padding: 26px 30px; display: grid; grid-template-columns: 1fr auto; gap: 6px 40px; align-items: start; }
+  .info > :not(.traces):not(.caption) { grid-column: 1; }
+  .info .traces { grid-column: 2; grid-row: 1 / span 4; }
+  .info .caption { grid-column: 1; }
+  .info .mono { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; color: var(--arch); }
+  .info h3 { margin-top: 4px; font-size: 1.5rem; }
+  .info p:not(.mono) { margin-top: 6px; color: var(--text-2); font-size: 1rem; max-width: 720px; }
+  .traces { display: flex; flex-direction: column; gap: 8px; min-width: 240px; }
+  .traces .btn { justify-content: flex-start; }
+  .caption { margin-top: 12px; min-height: 2.6em; color: var(--ai) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 0.78rem !important; }
+
+  @media (max-width: 820px) { .info { grid-template-columns: 1fr; } .info .traces { grid-column: 1; grid-row: auto; flex-direction: row; flex-wrap: wrap; margin-top: 12px; } }
+</style>
+
+<script>
+  type N = { id: string; x: number; y: number; title: string; sub: string; kind: string; desc: string };
+  const data = JSON.parse(document.getElementById('arch-data')!.textContent!) as { nodes: N[]; edges: [string, string][]; W: number; H: number };
+  const svg = document.getElementById('arch-svg') as unknown as SVGSVGElement;
+  const lines = [...svg.querySelectorAll<SVGLineElement>('.edges line')];
+  const groups = [...svg.querySelectorAll<SVGGElement>('.node')];
+  const packet = document.getElementById('arch-packet') as unknown as SVGCircleElement;
+  const kindEl = document.getElementById('arch-kind')!, titleEl = document.getElementById('arch-title')!;
+  const descEl = document.getElementById('arch-desc')!, capEl = document.getElementById('arch-caption')!;
+  const KIND: Record<string, string> = { ui: 'Interface', core: 'Messaging core', agent: 'Agent', ai: 'Intelligence', data: 'Storage', ext: 'Execution' };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tracing = false;
+
+  function select(id: string | null) {
+    groups.forEach((g) => g.classList.remove('sel', 'near'));
+    lines.forEach((l) => l.classList.remove('hot'));
+    if (!id) { svg.classList.remove('focus'); return; }
+    const n = data.nodes.find((n) => n.id === id)!;
+    svg.classList.add('focus');
+    groups.find((g) => g.dataset.id === id)!.classList.add('sel');
+    lines.forEach((l) => {
+      if (l.dataset.a === id || l.dataset.b === id) {
+        l.classList.add('hot');
+        const other = l.dataset.a === id ? l.dataset.b : l.dataset.a;
+        groups.find((g) => g.dataset.id === other)!.classList.add('near');
+      }
+    });
+    kindEl.textContent = KIND[n.kind]; titleEl.textContent = n.title; descEl.textContent = n.desc;
+  }
+  groups.forEach((g) => {
+    g.addEventListener('click', () => { if (!tracing) select(g.dataset.id!); });
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!tracing) select(g.dataset.id!); } });
+  });
+
+  const centre = (id: string) => { const n = data.nodes.find((n) => n.id === id)!; return { x: n.x + data.W / 2, y: n.y + data.H / 2 }; };
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function trace(path: { id: string; say: string }[]) {
+    if (tracing) return;
+    tracing = true; select(null); svg.classList.add('focus');
+    packet.style.opacity = '1';
+    for (let i = 0; i < path.length; i++) {
+      const step = path[i];
+      const g = groups.find((g) => g.dataset.id === step.id)!;
+      groups.forEach((x) => x.classList.remove('lit'));
+      g.classList.add('lit', 'near');
+      capEl.textContent = `${i + 1}/${path.length} · ${step.say}`;
+      const to = centre(step.id);
+      if (i === 0 || reduce) { packet.setAttribute('cx', String(to.x)); packet.setAttribute('cy', String(to.y)); await sleep(reduce ? 900 : 700); continue; }
+      const from = centre(path[i - 1].id);
+      lines.forEach((l) => { if ((l.dataset.a === step.id && l.dataset.b === path[i - 1].id) || (l.dataset.b === step.id && l.dataset.a === path[i - 1].id)) l.classList.add('hot'); });
+      const t0 = performance.now(), dur = 650;
+      await new Promise<void>((res) => {
+        const f = (t: number) => {
+          const p = Math.min(1, (t - t0) / dur), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          packet.setAttribute('cx', String(from.x + (to.x - from.x) * e));
+          packet.setAttribute('cy', String(from.y + (to.y - from.y) * e));
+          p < 1 ? requestAnimationFrame(f) : res();
+        };
+        requestAnimationFrame(f);
+      });
+      await sleep(550);
+    }
+    await sleep(600);
+    packet.style.opacity = '0';
+    groups.forEach((x) => x.classList.remove('lit', 'near'));
+    lines.forEach((l) => l.classList.remove('hot'));
+    svg.classList.remove('focus');
+    tracing = false;
+  }
+
+  document.getElementById('trace-run')!.addEventListener('click', () => trace([
+    { id: 'ui', say: 'An operator schedules a run' },
+    { id: 'gw', say: 'The gateway checks their rights' },
+    { id: 'redis', say: 'Task lands on the run stream' },
+    { id: 'worker', say: 'A free worker claims it' },
+    { id: 'browser', say: 'Playwright replays the verified template' },
+    { id: 'web', say: 'Data is collected: 0 LLM calls' },
+    { id: 'browser', say: 'Back through the browser pool' },
+    { id: 'worker', say: 'Duplicates skipped, checkpoint saved' },
+    { id: 'minio', say: 'Documents stream to object storage ✓' },
+  ]));
+  document.getElementById('trace-heal')!.addEventListener('click', () => trace([
+    { id: 'worker', say: 'A step breaks: the site changed' },
+    { id: 'redis', say: 'Run fails loudly and a heal task is queued' },
+    { id: 'heal', say: 'The heal agent opens a sandbox' },
+    { id: 'llm', say: 'The LLM picks the new element by number' },
+    { id: 'heal', say: 'Repaired template is replayed without AI' },
+    { id: 'browser', say: 'Checks: no dropped steps, valid downloads' },
+    { id: 'heal', say: 'All checks passed' },
+    { id: 'pg', say: 'Saved as v2 → verified. Runs resume ✓' },
+  ]));
+</script>

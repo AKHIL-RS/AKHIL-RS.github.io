@@ -1,0 +1,19 @@
+---
+import DemoHeal from './DemoHeal.astro';
+import DemoTrust from './DemoTrust.astro';
+import DemoCredential from './DemoCredential.astro';
+---
+<section class="chapter demos" id="demos" aria-labelledby="demos-title">
+  <div class="container">
+    <header class="chapter-head" data-reveal>
+      <p class="chapter-num">Chapter 03 · Don't take my word for it</p>
+      <h2 class="chapter-title" id="demos-title">Three ideas from my work. <span class="dim">Running in your browser.</span></h2>
+      <p class="chapter-lead">Each demo is a small, honest simulation of a real design decision from a system I built. Click through them: they take about a minute each.</p>
+    </header>
+    <div class="demo-list">
+      <DemoHeal />
+      <DemoTrust />
+      <DemoCredential />
+    </div>
+  </div>
+</section>

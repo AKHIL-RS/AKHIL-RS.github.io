@@ -1,0 +1,238 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="demo" id="demo-heal" style="--c:var(--ai)">
+  <div class="story" data-reveal>
+    <p class="mono kicker">Demo 01 · Self-healing AI scraper</p>
+    <h3>Use AI once. <br />Run forever without it.</h3>
+    <p>
+      Running an LLM on every page is slow, costly and unpredictable.
+      My platform uses AI only to <strong>record</strong> a site as a template. Every production run is a plain, deterministic replay.
+      When the site changes, an agent <strong>heals</strong> the template in a sandbox, and the fix is saved only after a full replay passes.
+    </p>
+    <ol class="steps-help">
+      <li><b>Record</b> — the AI sees numbered elements and picks numbers, never writing selectors.</li>
+      <li><b>Replay</b> — watch the LLM-call counter stay still.</li>
+      <li><b>Redesign the site</b>, then <b>heal</b> it.</li>
+    </ol>
+    <a class="link-arrow" href="/projects/ai-web-scraper/">Read the case study <Icon name="arrow-right" /></a>
+  </div>
+
+  <div class="widget panel" data-reveal style="--d:1">
+    <div class="w-head">
+      <div class="counters">
+        <span>LLM calls <b id="h-llm">0</b></span>
+        <span>Runs <b id="h-runs">0</b></span>
+        <span>Template <b id="h-ver">—</b></span>
+      </div>
+      <span class="mono sim">interactive simulation</span>
+    </div>
+
+    <div class="browser">
+      <div class="bar"><span></span><span></span><span></span><code>records.example-county.gov/search</code></div>
+      <div class="page" id="h-page">
+        <p class="page-title">Official Records Search</p>
+        <label class="el" data-el="1">Document type <span class="fake-in">Deed ▾</span></label>
+        <div class="row">
+          <label class="el" data-el="2">From <span class="fake-in">01/01/2026</span></label>
+          <label class="el" data-el="3">To <span class="fake-in">01/31/2026</span></label>
+        </div>
+        <span class="el fake-btn" data-el="4" id="h-search">Search</span>
+        <div class="el results" data-el="5"><span>Results</span><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="tpl">
+        <p class="mono label">template.json</p>
+        <ol id="h-steps" class="tpl-steps"><li class="empty">Not recorded yet</li></ol>
+      </div>
+      <div class="log">
+        <p class="mono label">agent log</p>
+        <ol id="h-log" aria-live="polite"></ol>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary btn-sm" id="h-record">1 · Record with AI</button>
+      <button class="btn btn-secondary btn-sm" id="h-replay" disabled>2 · Replay ×10</button>
+      <button class="btn btn-secondary btn-sm" id="h-break" disabled>3 · Redesign the site</button>
+      <button class="btn btn-secondary btn-sm" id="h-heal" disabled>4 · Self-heal</button>
+      <button class="icon-btn" id="h-reset" aria-label="Reset demo" title="Reset">↺</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .browser { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0b0d12; }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: rgb(255 255 255 / 0.02); }
+  .bar span { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.14); }
+  .bar code { margin-left: 10px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-3); }
+  .page { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.8125rem; color: var(--text-2); }
+  .page-title { font-weight: 600; color: var(--text); font-size: 0.9375rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .el { position: relative; display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; transition: box-shadow 0.25s, background-color 0.25s; width: fit-content; }
+  .fake-in { padding: 5px 10px; border-radius: 6px; background: rgb(255 255 255 / 0.05); border: 1px solid var(--border); color: var(--text); font-family: var(--font-mono); font-size: 0.75rem; }
+  .fake-btn { padding: 6px 16px; border-radius: 6px; background: #2563eb; color: white; font-weight: 600; transition: all 0.4s var(--ease); }
+  .fake-btn.redesigned { background: #16a34a; border-radius: 999px; margin-left: 120px; }
+  .results { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; }
+  .results i { display: block; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.06); }
+  .results i:nth-child(3) { width: 80%; } .results i:nth-child(4) { width: 60%; }
+  .results.filled i { background: color-mix(in srgb, var(--c) 35%, transparent); }
+
+  .el[data-badge]::after {
+    content: attr(data-badge); position: absolute; left: -9px; top: -9px; z-index: 2;
+    min-width: 19px; height: 19px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
+    background: var(--c); color: var(--on-accent); font: 700 0.65rem/1 var(--font-mono);
+  }
+  .el.hit { box-shadow: 0 0 0 2px var(--c), 0 0 24px color-mix(in srgb, var(--c) 40%, transparent); }
+  .el.fail { box-shadow: 0 0 0 2px var(--bad), 0 0 24px rgb(248 113 113 / 0.4); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .tpl, .log { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: rgb(0 0 0 / 0.25); min-height: 170px; }
+  .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .tpl-steps, .log ol { list-style: none; padding: 0; font-family: var(--font-mono); font-size: 0.72rem; display: flex; flex-direction: column; gap: 4px; }
+  #h-log { list-style: none; padding: 0; font-family: var(--font-mono); font-size: 0.72rem; display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow: auto; }
+  .tpl-steps :global(li) { color: var(--text-2); padding: 2px 6px; border-radius: 4px; transition: background-color 0.3s; }
+  .tpl-steps :global(li.empty) { color: var(--text-3); }
+  .tpl-steps :global(li.on) { background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--text); }
+  .tpl-steps :global(li.bad) { background: rgb(248 113 113 / 0.14); color: #fecaca; }
+  .tpl-steps :global(li.new) { background: rgb(52 211 153 / 0.14); color: #bbf7d0; }
+  #h-log :global(li) { color: var(--text-3); animation: slide 0.35s var(--ease); }
+  #h-log :global(li.ai) { color: var(--c); }
+  #h-log :global(li.ok) { color: var(--ok); }
+  #h-log :global(li.err) { color: var(--bad); }
+  @keyframes slide { from { opacity: 0; transform: translateY(4px); } }
+  @media (max-width: 560px) { .split { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  type Step = { n: number; text: string; loc: string };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('demo-heal');
+  const els = [...root.querySelectorAll<HTMLElement>('.el')];
+  const elBy = (n: number) => els.find((e) => e.dataset.el === String(n))!;
+  const stepsEl = $('h-steps'), logEl = $('h-log');
+  const llmEl = $('h-llm'), runsEl = $('h-runs'), verEl = $('h-ver');
+  const btn = {
+    record: $<HTMLButtonElement>('h-record'), replay: $<HTMLButtonElement>('h-replay'),
+    brk: $<HTMLButtonElement>('h-break'), heal: $<HTMLButtonElement>('h-heal'), reset: $<HTMLButtonElement>('h-reset'),
+  };
+  const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, fast ? 0 : ms));
+
+  let llm = 0, runs = 0, broken = false, busy = false, version = 0;
+  let template: Step[] = [];
+  const RECORD: Step[] = [
+    { n: 1, text: 'select  doc_type = "Deed"', loc: 'label:"Document type"' },
+    { n: 2, text: 'fill    from = {{start_date}}', loc: 'label:"From"' },
+    { n: 3, text: 'fill    to   = {{end_date}}', loc: 'label:"To"' },
+    { n: 4, text: 'click   #search', loc: 'id:#search' },
+    { n: 5, text: 'extract_list  results → rows', loc: 'role:table' },
+  ];
+
+  const log = (msg: string, cls = '') => {
+    const li = document.createElement('li'); li.textContent = msg; if (cls) li.className = cls;
+    logEl.append(li); logEl.scrollTop = logEl.scrollHeight;
+  };
+  const renderTpl = (mark: Record<number, string> = {}) => {
+    stepsEl.innerHTML = '';
+    template.forEach((s, i) => {
+      const li = document.createElement('li');
+      li.textContent = `${i + 1}. ${s.text}`;
+      if (mark[i]) li.className = mark[i];
+      stepsEl.append(li);
+    });
+  };
+  const setCounters = () => { llmEl.textContent = String(llm); runsEl.textContent = String(runs); verEl.textContent = version ? `v${version} ✓` : '—'; };
+  const lock = (on: boolean) => { busy = on; Object.values(btn).forEach((b) => (b.disabled = on || b.dataset.off === '1')); };
+  const enable = (b: HTMLButtonElement, on: boolean) => { b.dataset.off = on ? '0' : '1'; b.disabled = !on || busy; };
+  const clearMarks = () => els.forEach((e) => e.classList.remove('hit', 'fail'));
+
+  async function record() {
+    lock(true); template = []; renderTpl(); logEl.innerHTML = '';
+    log('goal: "download deeds for a date range"');
+    els.forEach((e) => e.setAttribute('data-badge', e.dataset.el!));
+    log('page → 5 numbered elements sent to the model');
+    await wait(600);
+    for (const s of RECORD) {
+      llm++; setCounters();
+      log(`LLM picks [${s.n}] → ${s.text.split(' ')[0]}`, 'ai');
+      const e = elBy(s.n); clearMarks(); e.classList.add('hit');
+      template.push(s); renderTpl({ [template.length - 1]: 'on' });
+      await wait(650);
+    }
+    clearMarks(); elBy(5).classList.add('filled');
+    els.forEach((e) => e.removeAttribute('data-badge'));
+    version = 1; setCounters(); renderTpl();
+    log('locators kept only if they match exactly one element', '');
+    log('template v1 saved → sandbox test ✓ → verified', 'ok');
+    lock(false); enable(btn.record, false); enable(btn.replay, true);
+  }
+
+  async function replay() {
+    lock(true); elBy(5).classList.remove('filled');
+    for (let r = 0; r < 10; r++) {
+      for (let i = 0; i < template.length; i++) {
+        const s = template[i]; const e = elBy(s.n);
+        clearMarks();
+        if (broken && s.n === 4 && template[i].loc === 'id:#search') {
+          e.classList.add('fail'); renderTpl({ [i]: 'bad' });
+          log(`run ${runs + 1}: step ${i + 1} — no strategy matched #search`, 'err');
+          log('fails loudly → failure.png saved, no bad data written', 'err');
+          lock(false); enable(btn.replay, false); enable(btn.brk, false); enable(btn.heal, true);
+          return;
+        }
+        e.classList.add('hit'); renderTpl({ [i]: 'on' });
+        await wait(r === 0 ? 260 : 45);
+      }
+      runs++; setCounters(); elBy(5).classList.add('filled');
+      if (r === 0 || r === 9) log(`run ${runs} ✓ deterministic replay · 0 LLM calls`, 'ok');
+    }
+    clearMarks(); renderTpl();
+    lock(false); enable(btn.brk, !broken);
+  }
+
+  async function redesign() {
+    lock(true);
+    const b = $('h-search'); b.textContent = 'Find records'; b.classList.add('redesigned'); b.removeAttribute('id');
+    broken = true;
+    log('site redesign: "Search" → "Find records", id removed', 'err');
+    await wait(400);
+    lock(false); enable(btn.brk, false); enable(btn.replay, true);
+    await replay();
+  }
+
+  async function heal() {
+    lock(true); log('heal agent: sandbox opened with the live page', 'ai');
+    els.forEach((e) => e.setAttribute('data-badge', e.dataset.el!));
+    await wait(500);
+    llm++; setCounters(); log('LLM picks [4] → click "Find records"', 'ai');
+    const idx = template.findIndex((s) => s.n === 4);
+    template[idx] = { n: 4, text: 'click   button:"Find records"', loc: 'role:button name' };
+    clearMarks(); elBy(4).classList.add('hit'); renderTpl({ [idx]: 'new' });
+    await wait(700);
+    els.forEach((e) => e.removeAttribute('data-badge'));
+    log('sandbox replay without AI… no dropped steps ✓ rows ✓', 'ok');
+    await wait(600);
+    version = 2; setCounters(); clearMarks();
+    log('template v2 → verified. Production resumes.', 'ok');
+    lock(false); enable(btn.heal, false); enable(btn.replay, true);
+    renderTpl({ [idx]: 'new' });
+  }
+
+  function reset() {
+    llm = runs = version = 0; broken = false; template = [];
+    const b = root.querySelector<HTMLElement>('.fake-btn')!; b.textContent = 'Search'; b.classList.remove('redesigned'); b.id = 'h-search';
+    clearMarks(); els.forEach((e) => e.removeAttribute('data-badge')); elBy(5).classList.remove('filled');
+    logEl.innerHTML = ''; stepsEl.innerHTML = '<li class="empty">Not recorded yet</li>'; setCounters();
+    busy = false; enable(btn.record, true); enable(btn.replay, false); enable(btn.brk, false); enable(btn.heal, false);
+  }
+
+  btn.record.addEventListener('click', record);
+  btn.replay.addEventListener('click', replay);
+  btn.brk.addEventListener('click', redesign);
+  btn.heal.addEventListener('click', heal);
+  btn.reset.addEventListener('click', () => { if (!busy) reset(); });
+  reset();
+</script>

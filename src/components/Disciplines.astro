@@ -1,0 +1,193 @@
+---
+import Icon from './Icon.astro';
+
+const disciplines = [
+  {
+    id: 'ai',
+    name: 'AI Engineer',
+    color: 'var(--ai)',
+    claim: 'LLMs that do real work, reliably.',
+    text: 'Agents that navigate the web, fine-tuned models that read enterprise documents, and RAG pipelines that answer from facts instead of guesses.',
+    proof: [
+      { n: '70%', l: 'less manual processing after the company-wide agent rollout' },
+      { n: '95%+', l: 'extraction accuracy with LoRA/QLoRA models on Vertex AI' },
+      { n: '5', l: 'LLM providers in one failover chain, including local Ollama models' },
+    ],
+    tools: ['Agents', 'RAG', 'LoRA / QLoRA', 'Vertex AI', 'LangChain', 'Playwright'],
+    link: '/projects/ai-web-scraper/',
+  },
+  {
+    id: 'chain',
+    name: 'Blockchain Engineer',
+    color: 'var(--chain)',
+    claim: 'Trust you can verify, at scale.',
+    text: 'Credentials that cannot be forged and can be checked instantly: W3C Verifiable Credentials, DIDs and zero-knowledge patterns, anchored on Hedera.',
+    proof: [
+      { n: '1M+', l: 'credentials issued as NFTs and Soul Bound Tokens' },
+      { n: '60%', l: 'lower transaction costs on Hedera Consensus and Token Service' },
+      { n: 'E2E', l: 'encrypted medical records with time-bound, revocable access (DHIS)' },
+    ],
+    tools: ['Hedera HCS/HTS', 'Verifiable Credentials', 'DIDs', 'ZKPs', 'IPFS', 'AES-256-GCM'],
+    link: '/projects/dgverse/',
+  },
+  {
+    id: 'arch',
+    name: 'Technical Architect',
+    color: 'var(--arch)',
+    claim: 'I design the shape of the system.',
+    text: 'The decisions that are expensive to change: where AI belongs and where it doesn\'t, what must be verified, and how the parts scale and fail.',
+    proof: [
+      { n: '2', l: 'platforms architected end to end: HelixID and the self-healing scraper' },
+      { n: '0', l: 'LLM calls on the hot path, by design, in both systems' },
+      { n: '~5ms', l: 'credential verification in HelixID, cached and off-ledger' },
+    ],
+    tools: ['Distributed systems', 'Redis Streams', 'Trust models', 'API design', 'PostgreSQL'],
+    link: '/projects/helixid/',
+  },
+  {
+    id: 'eng',
+    name: 'Software Engineer',
+    color: 'var(--eng)',
+    claim: 'Production code people depend on every day.',
+    text: 'From Flask ETL to strictly-typed TypeScript platforms, I write software that is tested, observable and boring to operate.',
+    proof: [
+      { n: '100K+', l: 'records a day through a Python ETL API I built' },
+      { n: '500+', l: 'concurrent users on a role-based data portal' },
+      { n: '300+', l: 'automated test files guarding the scraping platform' },
+    ],
+    tools: ['TypeScript', 'Python', 'Node.js', 'React', 'Next.js', 'PostgreSQL'],
+    link: '/projects/real-estate-data-platform/',
+  },
+  {
+    id: 'fde',
+    name: 'Forward Deployed Engineer',
+    color: 'var(--fde)',
+    claim: 'Closest to the customer, closest to the problem.',
+    text: 'I work where the software meets the operation: understanding the real workflow, shipping into the client\'s environment, and owning the outcome.',
+    proof: [
+      { n: '5+', l: 'concurrent client projects managed end to end' },
+      { n: '100%', l: 'on-time delivery leading an 8+ engineer team' },
+      { n: 'CI/CD', l: 'Jenkins-driven builds and deploys of agents onto client machines' },
+    ],
+    tools: ['Client delivery', 'Agile', 'Docker', 'Jenkins', 'CI/CD', 'Mentoring'],
+    link: '#work',
+  },
+];
+---
+<section class="chapter disc" id="disciplines" aria-labelledby="disc-title">
+  <div class="container">
+    <header class="chapter-head" data-reveal>
+      <p class="chapter-num">Chapter 02 · Five disciplines</p>
+      <h2 class="chapter-title" id="disc-title">One engineer. <span class="dim">Five ways to look at a problem.</span></h2>
+      <p class="chapter-lead">Most systems fail at the boundaries between disciplines. I work across them, so the model, the ledger, the architecture and the delivery all fit together.</p>
+    </header>
+
+    <div class="switcher" data-reveal>
+      <div class="tabs" role="tablist" aria-label="Disciplines">
+        {disciplines.map((d, i) => (
+          <button
+            class="tab" role="tab" id={`tab-${d.id}`} aria-controls={`panel-${d.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:${d.color}`}
+          >
+            <span class="tab-i mono">0{i + 1}</span>
+            <span class="tab-name">{d.name}</span>
+            <span class="tab-bar" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+
+      <div class="panels">
+        {disciplines.map((d, i) => (
+          <div class="dpanel panel" role="tabpanel" id={`panel-${d.id}`} aria-labelledby={`tab-${d.id}`} style={`--c:${d.color}`} data-hidden={i === 0 ? undefined : ''}>
+            <div class="orb" aria-hidden="true"></div>
+            <p class="mono kicker">{d.name}</p>
+            <h3>{d.claim}</h3>
+            <p class="text">{d.text}</p>
+            <ul class="proof">
+              {d.proof.map((p) => (
+                <li><strong>{p.n}</strong><span>{p.l}</span></li>
+              ))}
+            </ul>
+            <div class="foot">
+              <ul class="tags">{d.tools.map((t) => <li class="tag">{t}</li>)}</ul>
+              <a class="link-arrow" href={d.link} style="color:var(--c)">See the evidence <Icon name="arrow-right" /></a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .switcher { display: grid; grid-template-columns: 320px 1fr; gap: 28px; align-items: stretch; }
+  .tabs { display: flex; flex-direction: column; gap: 6px; }
+  .tab {
+    position: relative; display: flex; align-items: center; gap: 16px; text-align: left;
+    padding: 20px 22px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: pointer;
+    color: var(--text-3); transition: color 0.25s, background-color 0.25s, border-color 0.25s;
+  }
+  .tab:hover { color: var(--text-2); background: rgb(255 255 255 / 0.02); }
+  .tab[aria-selected='true'] { color: var(--text); background: rgb(255 255 255 / 0.04); border-color: var(--border); }
+  .tab-name { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; }
+  .tab-i { font-size: 0.75rem; }
+  .tab[aria-selected='true'] .tab-i { color: var(--c); }
+  .tab-bar { position: absolute; left: 0; top: 18px; bottom: 18px; width: 2px; border-radius: 2px; background: var(--c); transform: scaleY(0); transition: transform 0.35s var(--ease); }
+  .tab[aria-selected='true'] .tab-bar { transform: scaleY(1); box-shadow: 0 0 16px var(--c); }
+
+  .panels { display: grid; }
+  .dpanel { grid-area: 1 / 1; position: relative; overflow: hidden; padding: 44px; display: flex; flex-direction: column; min-height: 480px; }
+  :global(.js) .dpanel { transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
+  :global(.js) .dpanel[data-hidden] { opacity: 0; transform: translateY(12px); pointer-events: none; visibility: hidden; }
+  .orb {
+    position: absolute; width: 520px; height: 520px; right: -180px; top: -220px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 65%);
+    pointer-events: none;
+  }
+  .kicker { color: var(--c); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; }
+  h3 { margin-top: 14px; font-size: clamp(1.8rem, 3.4vw, 2.75rem); letter-spacing: -0.04em; max-width: 620px; }
+  .text { margin-top: 14px; color: var(--text-2); max-width: 620px; font-size: 1.0625rem; }
+  .proof { list-style: none; padding: 0; margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .proof li { display: flex; flex-direction: column; gap: 6px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .proof strong { font-size: clamp(1.75rem, 2.8vw, 2.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--c); }
+  .proof span { font-size: 0.875rem; color: var(--text-2); line-height: 1.45; }
+  .foot { margin-top: auto; padding-top: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+  /* Without JS every panel is visible, stacked. */
+  :global(html:not(.js)) .panels { gap: 16px; }
+  :global(html:not(.js)) .dpanel { grid-area: auto; }
+
+  @media (max-width: 960px) {
+    .switcher { grid-template-columns: 1fr; }
+    .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; margin-inline: -4px; padding: 2px 4px; }
+    .tab { flex: 0 0 auto; padding: 12px 16px; }
+    .tab-name { font-size: 0.9375rem; }
+    .tab-bar { left: 14px; right: 14px; top: auto; bottom: 0; width: auto; height: 2px; transform: scaleX(0); }
+    .tab[aria-selected='true'] .tab-bar { transform: scaleX(1); }
+    .dpanel { padding: 28px; min-height: 0; }
+    .proof { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.disc .tab')];
+  const panels = [...document.querySelectorAll<HTMLElement>('.disc .dpanel')];
+  function select(i: number, focus = false) {
+    tabs.forEach((t, j) => {
+      const on = i === j;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[j].toggleAttribute('data-hidden', !on);
+      if (on && focus) t.focus();
+      if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (['ArrowDown', 'ArrowRight'].includes(k)) { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      if (['ArrowUp', 'ArrowLeft'].includes(k)) { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+    });
+  });
+</script>

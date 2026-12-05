@@ -1,16 +1,16 @@
 ---
 import { experience } from '../data/profile';
 ---
-<section class="section" id="experience" aria-labelledby="exp-title">
+<section class="chapter" id="experience" aria-labelledby="exp-title">
   <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Experience</p>
-      <h2 class="section-title" id="exp-title">From data analyst to engineering lead.</h2>
-    </div>
+    <header class="chapter-head" data-reveal>
+      <p class="chapter-num">Chapter 06 · The record</p>
+      <h2 class="chapter-title" id="exp-title">The full record. <span class="dim">For the details.</span></h2>
+    </header>
 
     <ol class="jobs">
       {experience.map((job) => (
-        <li class="job">
+        <li class="job" data-reveal>
           <div class="job-meta">
             {job.period && <p class="mono">{job.period}</p>}
             <p class="mono">{job.location}</p>
@@ -45,11 +45,11 @@ import { experience } from '../data/profile';
 
 <style>
   .jobs { list-style: none; padding: 0; display: flex; flex-direction: column; }
-  .job { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding-block: 36px; }
+  .job { display: grid; grid-template-columns: 240px 1fr; gap: 32px; padding-block: 36px; }
   .job:first-child { padding-top: 0; }
   .job + .job { border-top: 1px dashed var(--border); }
   .job-meta { padding-top: 4px; display: flex; flex-direction: column; gap: 2px; }
-  .company { font-size: 1.25rem; font-weight: 640; margin-bottom: 18px; }
+  .company { font-size: 1.5rem; font-weight: 640; margin-bottom: 18px; }
   .company a { border-bottom: 1px solid var(--border-strong); transition: border-color 0.15s; }
   .company a:hover { border-color: var(--accent); }
   .roles { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -60,7 +60,7 @@ import { experience } from '../data/profile';
     width: 10px; height: 10px; border-radius: 50%;
     background: var(--bg); border: 2px solid var(--border-strong);
   }
-  .roles[data-multi] .role:first-child::before { border-color: var(--accent); background: var(--accent); }
+  .roles[data-multi] .role:first-child::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .role-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
   h4 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
   .summary { margin-top: 4px; color: var(--text-2); }
