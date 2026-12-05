@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container row">
+    <p>© {year} {profile.name}. Built with Astro.</p>
+    <div class="links">
+      {profile.links.github && <a class="icon-btn" href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub"><Icon name="github" /></a>}
+      {profile.links.linkedin && <a class="icon-btn" href={profile.links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><Icon name="linkedin" /></a>}
+      <a class="icon-btn" href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--border); padding-block: 28px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  p { font-size: 0.875rem; color: var(--text-3); }
+  .links { display: flex; gap: 4px; }
+</style>
