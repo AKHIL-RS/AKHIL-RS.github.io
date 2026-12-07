@@ -26,6 +26,12 @@ export const profile = {
 
   email: 'akhilrs122@gmail.com',
   resume: '/Akhil-RS-Resume.pdf',
+
+  // Contact form (Web3Forms — free, no backend needed on GitHub Pages).
+  // Get a key at https://web3forms.com by entering your email; paste it here.
+  // The key is safe to publish. Until it's set, the form opens the visitor's
+  // email app with their message pre-filled instead.
+  contactFormKey: 'c399465b-a07e-4bda-8509-e00f353b191a',
   links: {
     github: 'https://github.com/AKHIL-RS',
     // TODO: add your LinkedIn URL — the icon and link appear automatically once set.
